@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>노원 배달왕</title>
+<meta name="claude:search" content="스쿠터로 노원구 거리를 달리며 장애물을 뛰어넘고 손님에게 물건을 던져 배달하는 한국어 도트 액션 게임. three.js로 그린 장면을 가로 180픽셀, 32색으로 바꿔 보여 준다. 러너, 배달 게임, pixel art endless runner, Business Empire 외전.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0d0b1e">
+<style>
+@font-face{font-family:Galmuri11;src:url(galmuri11.woff2) format("woff2")}
+html,body{margin:0;height:100%;background:#0d0b1e;color:#b3bde8;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;place-items:center;font:16px/1.5 Galmuri11,sans-serif}
+canvas{display:block;image-rendering:pixelated;outline:none}
+#msg{position:fixed;inset:auto 16px 50%;text-align:center}
+</style>
+</head>
+<body>
+<canvas id="c" tabindex="0" aria-label="노원 배달왕. 왼쪽을 누르면 점프, 오른쪽을 누르면 던지기"></canvas>
+<p id="msg">거리에 불 켜는 중...</p>
+<script type="module" src="game.js"></script>
+</body>
+</html>
