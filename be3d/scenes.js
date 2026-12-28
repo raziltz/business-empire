@@ -46,8 +46,14 @@ export class Street {
     this.petals = new THREE.Group(); this.pt = []; for (let i = 0; i < 26; i++) { const m = new THREE.Mesh(dot, petalMat[0]); m.layers.set(1); this.petals.add(m); this.pt.push([m, random() * 190, random(), 7 + random() * 6]); } g.add(this.petals);
     this.rays = new THREE.Group(); for (let i = 0; i < 9; i++) { const m = fx(fxQuad, flash, 0, 0, 0, 5, 300); m.rotation.z = i * PI / 9; this.rays.add(m); } this.rays.position.set(0, 50, -60); g.add(this.rays);
     this.ppl = []; this.key = this.bkey = ''; this.pulse = this.burst = 0; this.taps = this.fulls = null; this.fill = 0; this.cam = 0; this.crowd = 0;
-    this.ev = { truck: car('', 'truck'), limo: car('', 'limo'), dove: this.doves() };
+    this.ev = { truck: car('', 'truck'), limo: car('', 'limo'), dove: this.doves(), ufo: this.saucer() };
+    this.star = new Build(-.4); for (let i = 0; i < 5; i++) { const a = i * PI * .4; this.star.add(PYR, -sin(a) * 4.4, cos(a) * 4.4, -2, 8, 12.5, 2, '#a8324a', 2, a); } for (let i = 0; i < 5; i++) { const a = i * PI * .4; this.star.add(PYR, -sin(a) * 4, cos(a) * 4, 0, 5, 9, 4, '#fdeba8', 2, a); } this.star = this.star.ball(0, 0, 0, 7, 7, 5, '#fbc36b', 2).mesh(false); this.star.visible = false; g.add(this.star); this.lift = 0; this.hurt = 0;
     for (const k in this.ev) { this.ev[k].visible = false; g.add(this.ev[k]); }
+  }
+  saucer() {
+    const b = new Build(-.25); b.ball(0, 0, 0, 58, 13, 34, '#8389cf').ball(0, 6, 0, 26, 20, 20, '#a6ecec', .8).ball(0, -4, 0, 36, 7, 22, '#443a7c').ball(-4, 8, 6, 6, 7, 6, '#7cc576', 1).ball(5, 8, 6, 6, 7, 6, '#7cc576', 1);
+    for (let i = 0; i < 9; i++) { const a = i * PI * 2 / 9; b.ball(cos(a) * 25, 0, sin(a) * 15, 5, 4, 5, i & 1 ? '#fbc36b' : '#f49ac1', 2); }
+    const g = group(b.mesh()), m = fxMat('#7fd6c0', .3), c = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([-12, 0, 0, 12, 0, 0, 40, -150, 0, -12, 0, 0, 40, -150, 0, -40, -150, 0], 3)); c.userData.keep = true; g.userData.beam = fx(c, m, 0, -5, 4); g.add(g.userData.beam); return g;
   }
   doves() { const g = new THREE.Group(); g.userData.b = []; for (let i = 0; i < 6; i++) { const m = keep('dove', b => { b.em = -.3; b.ball(0, 0, 0, 9, 7, 6, '#eef3ff').ball(4, 4, 0, 5, 5, 5, '#b3bde8').box(7, 3, 0, 2, 1.4, 1.4, '#f58a5b').box(-5, 0, 0, 4, 1.4, 4, '#b3bde8').box(6, -3, 0, 5, 4, .8, '#fdeba8'); }), w = [1, -1].map(s => { const a = keep('wing' + s, b => b.box(-.5, 0, s * 4, 5, 1.2, 8, '#b3bde8', -.3)); m.add(a); return a; }); g.add(m); g.userData.b.push([m, w]); } return g; }
   build(s, vh) {
@@ -65,7 +71,7 @@ export class Street {
     const key = [s.id, s.lv, s.mark, s.seed, s.shops, s.full, s.tools.map((v, i) => i === 2 ? floor(v / 5) + (v > 0) : i === 0 ? (v > 0) + (v > 9) : v > 0), vh].join();
     if (key === this.key) return;
     this.key = key; if (this.town) drop(this.town);
-    const T = this.town = new THREE.Group(), H = house(s.lv, s.mark, s.seed, true), want = (vh - 24) * (s.lv >= 7 ? .97 : .46 + s.lv * .07);
+    const T = this.town = new THREE.Group(), H = house(s.lv, s.mark, s.seed, true), want = (vh - 24) * (s.lv >= 7 ? .97 : .42 + (s.lv + s.floor / 14) * .076);
     const k = min(1.7, max(.2, min((want - 8) / (H.h * COS + 10), 124 / H.w)));
     this.mine = group(H.g); this.mine.userData.ticks = H.g.userData.ticks;
     const gd = gadgets(s.tools, H.w, H.h, s.lv >= 7); this.mine.add(gd); this.gd = gd;
@@ -81,6 +87,7 @@ export class Street {
   }
   update(s, t, dt, vh, cols) {
     s.season = seasonOf(s.day);
+    if (this.lvf !== undefined && s.lv * 20 + s.floor === this.lvf + 1) { this.pulse = 1.5; for (let i = 0; i < 8; i++) this.sp.pop((random() - .5) * this.half * 2, 4, 10); } this.lvf = s.lv * 20 + s.floor;
     const fk = s.lv + '/' + s.floor + s.seed; if (fk !== this.fk) { this.fk = fk; this.key = ''; }
     this.build(s, vh);
     if (this.taps !== null && s.taps > this.taps) { const n = min(4, s.taps - this.taps); this.pulse = 1; for (let i = 0; i < n + (s.crit ? 6 : 0); i++) this.sp.pop((random() - .5) * this.half * 1.6, this.top * (.25 + random() * .6), 6, s.crit); }
@@ -89,14 +96,18 @@ export class Street {
     this.pulse = max(0, this.pulse - dt * 6); this.burst = max(0, this.burst - dt * 1.1);
     const q = this.pulse * this.pulse, hop = abs(sin(this.burst * PI * 3)) * this.burst * 9;
     const rise = s.since < 1.4 ? ease(s.since / 1.4) : 1;
-    this.mine.scale.set(this.k * (1 + q * .055), this.k * max(.03, rise) * (1 - q * .07 + this.burst * .05), this.k * (1 + q * .04)); this.mine.position.y = hop;
+    this.mine.scale.set(this.k * (1 + q * .055), this.k * (1 + s.floor * .016) * max(.03, rise) * (1 - q * .07 + this.burst * .05), this.k * (1 + q * .04)); 
+    // UFO가 건물을 들어 올린다. 맞을수록 내려온다
+    const up = s.ev?.k === 'ufo'; this.lift += ((up ? 9 + 15 * s.ufo : 0) - this.lift) * min(1, dt * (up ? 3 : 14)); if (this.ufo0 !== undefined && s.ufo < this.ufo0) this.hurt = 1; this.ufo0 = s.ufo; this.hurt = max(0, this.hurt - dt * 5);
+    this.mine.position.y = hop + this.lift + (up ? sin(t * 5) * 1.2 : 0); this.mine.rotation.z = up ? sin(t * 3) * .05 : 0;
+    this.star.visible = !!s.star; if (s.star) { this.sx = [s.star[0] * this.half * .8, this.top * s.star[1]]; this.star.position.set(this.sx[0], this.sx[1], 22); this.star.rotation.z = t * 2; this.star.scale.setScalar(1.75 + sin(t * 11) * .3); }
     this.fill += (s.fill - this.fill) * min(1, dt * 14); U.fill.value = this.burst > 0 ? 1.1 : this.fill; U.flash.value = this.burst > 0 ? (floor(this.burst * 14) % 2) * .8 : q * .35;
     const mt = this.mine.userData.ticks; for (const f of mt) f(t); for (const f of this.gd.userData.ticks) f(t);
     if (this.pole) { const y = this.top * this.mine.scale.y / this.k + hop; const fx0 = s.tools[3] ? -this.half * .3 : 0; this.pole.position.set(fx0, y - 2, -14); this.flag.position.set(fx0, y + 10, -14); this.flag.rotation.y = sin(t * 5) * .5; }
     flash.opacity = this.burst * .3 + (s.fever ? .1 + .05 * sin(t * 9) : 0); this.rays.rotation.z = t * .3; this.rays.position.y = this.top * .5;
     this.cam = this.shake = sin(t * .23) * 9 * (cols >= 170 ? 1 : .6); // 카메라가 천천히 좌우로 둘러본다
     this.bg.userData.tick(this.cam, t, vh - 20);
-    this.car.concat(this.far).forEach(c => { c.visible = !s.ev || s.ev.k === 'dove'; }); // 트럭과 리무진을 가리지 않게
+    this.car.concat(this.far).forEach(c => { c.visible = !s.ev || s.ev.k === 'dove' || s.ev.k === 'ufo'; }); // 트럭과 리무진을 가리지 않게
     this.car.forEach((c, i) => { c.position.x = ((t * 34 + i * 260) % 780) - 260; }); this.far.forEach((c, i) => { c.position.x = 260 - ((t * 27 + i * 330) % 660); });
     // 행인
     const want = s.walkers.length; while (this.ppl.length < want) this.ppl.push(null);
@@ -115,8 +126,9 @@ export class Street {
       const e = this.ev[s.ev.k], u = s.ev.u; let x = 0;
       if (s.ev.k === 'truck') { x = -120 + u * 240; e.position.set(x, -2 + abs(sin(t * 12)) * .8, 27); if (floor(t * 9) !== this.dr) { this.dr = floor(t * 9); this.sp.pop(x - 14, 22, 27); } }
       else if (s.ev.k === 'limo') { x = u < .15 ? -140 + ease(u / .15) * 172 : u > .9 ? 32 + (u - .9) * 1300 : 32; e.position.set(x, -2, 25); }
+      else if (s.ev.k === 'ufo') { const y = min(this.top * this.mine.scale.y / this.k + this.lift + 16, (vh - 30) / COS) + (u < .1 ? (1 - u / .1) * 90 : u > .93 ? (u - .93) * 1500 : 0); e.position.set(sin(t * 1.1) * 8 + (this.hurt > 0 ? sin(t * 70) * 5 * this.hurt : 0), y + sin(t * 2.6) * 2, 6); e.rotation.z = sin(t * 1.7) * .1 + this.hurt * .2; e.userData.beam.material.opacity = .22 + sin(t * 13) * .06; }
       else { x = sin(u * PI * 4) * 46; e.position.set(x, 0, 14); e.userData.b.forEach(([m, w], i) => { m.position.set(cos(t * 1.2 + i * 1.05) * 24, 44 + sin(t * 1.9 + i * 2) * 11 + i * 2, sin(i) * 5); m.rotation.y = i & 1 ? PI : 0; const f = sin(t * 17 + i) * .9; w[0].rotation.x = -f; w[1].rotation.x = f; }); }
-      this.evx = [x, s.ev.k === 'dove' ? 46 : 12];
+      this.evx = s.ev.k === 'ufo' ? null : [x, s.ev.k === 'dove' ? 46 : 12];
     }
     this.sp.step(dt);
     if (this.petals.visible) this.pt.forEach(([m, x, u, v], i) => { const y = vh - ((t * v + u * vh) % vh); m.position.set(((x + t * 6 + sin(t + i) * 5) % 200) - 100 + this.cam, y / COS, 30); });
@@ -124,6 +136,7 @@ export class Street {
   }
   // 누른 곳에 무엇이 있는지 (px, v는 도트)
   hit(px, v) {
+    if (this.star.visible && Math.hypot(px - this.sx[0], v - this.sx[1] * COS + 22 * SIN) < 17) return 'star';
     if (this.evx) { const [x, y] = this.evx; if (abs(px - x) < 38 && abs(v - y) < (y > 30 ? 30 : 22)) return 'ev'; }
     let best = 'tap', bd = 13; this.ppl.forEach(p => { const d = abs(p.x - px); if (p && !p.called && d < bd && v < 32 && v > -10) { bd = d; best = 'w' + p.id; } }); return best;
   }
