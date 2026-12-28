@@ -1,0 +1,36 @@
+{
+  "name": "Business Empire",
+  "short_name": "Business Empire",
+  "start_url": ".",
+  "display": "standalone",
+  "background_color": "#07503A",
+  "theme_color": "#07503A",
+  "description": "무직에서 시작해 지역 랜드마크를 짓는 픽셀 경영 게임",
+  "orientation": "portrait-primary",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "icons/Icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "icons/Icon-maskable-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icons/Icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "lang": "ko"
+}
